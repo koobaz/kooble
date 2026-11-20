@@ -1,44 +1,90 @@
-use std::{collections::VecDeque, fs};
-use std::thread;
-use std::time::Duration;
-use cliclack::{self, intro, input};
-mod crawler;
-use scraper::error;
+#[path = "crawler/spider.rs"]
+mod spider;
+#[path = "indexer/formatter.rs"]
+mod formatter;
+use rusqlite::ffi::Error;
 use tokio;
-mod sql;
+
 #[tokio::main]
 
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut sites_list_to_visit :VecDeque<String> = VecDeque::new(); //variable holds the value of the site desired to fetch first as a starter page
-    let desired_site_to_fetch: String = input("What is the meaning of life?") //this is an input by user to the starter page
-    .placeholder("Not sure")
-    .validate(|input: &String| {
-        if input.is_empty() {
-            Err("Value is required!")
-        } else {
-            Ok(())
-        }
-    })
-    .interact()?;
-    sites_list_to_visit.push_back(desired_site_to_fetch);
-    thread::sleep(Duration::from_millis(500));
-    while let Some(url) = sites_list_to_visit.pop_front() {
-        let fetch_sites = crawler::spider(url).await;
-        match fetch_sites{
-            Ok(sites) => {
-                for site in sites {
-                    println!("-{}", site);
-                    sites_list_to_visit.push_back(site.clone());
-                    let database = String::from("src/urls.db");
-                    sql::insert_data(database, site);
+async fn main() ->  Result<(), Box<dyn std::error::Error>> {
+    let string = String::from(r#"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Kooble Crawler Test</title>
+</head>
+<body>
 
-                }
-            }
-            Err(error) => {
-                sites_list_to_visit.pop_front();
-                fs::write("error.txt", error.to_string());
-            }
-        }
-    }
+    <h1>Welcome to the Kooble Test Page</h1>
+
+    <h2>About Programming</h2>
+
+    <p>
+        Rust is a systems programming language focused on
+        performance, reliability, and memory safety.
+    </p>
+
+    <p>
+        Python is a popular programming language used for
+        automation, artificial intelligence, and web development.
+    </p>
+
+    <p>
+        JavaScript powers interactive websites and modern
+        web applications.
+    </p>
+
+    <h2>About Technology</h2>
+
+    <p>
+        Artificial intelligence is transforming the world
+        by enabling computers to perform increasingly complex tasks.
+    </p>
+
+    <p>
+        <strong>Machine learning</strong> allows computers to
+        learn patterns from data without explicitly programming
+        every possible scenario.
+    </p>
+
+    <p>
+        The internet connects billions of devices around
+        the world.
+    </p>
+
+    <h2>About Kooble</h2>
+
+    <p>
+        Kooble is a web crawler built using Rust.
+    </p>
+
+    <p>
+        Its purpose is to crawl websites, extract useful
+        information, and store the collected data in a database.
+    </p>
+
+    <p>
+        <strong>Kooble</strong> aims to become a powerful
+        information gathering tool.
+    </p>
+
+    <h2>Some Lists</h2>
+
+    <ul>
+        <li>Rust</li>
+        <li>Python</li>
+        <li>JavaScript</li>
+    </ul>
+
+    <p>
+        This is the final paragraph of the test page!
+    </p>
+
+</body>
+</html>
+"#);
+    formatter::get_text(string);
     Ok(())
 }

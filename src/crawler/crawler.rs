@@ -20,7 +20,8 @@ pub async fn spider(site_zero: String) -> Result<HashSet<String>, Box<dyn std::e
     println!("fuck: {:?}", document);
     let selector = Selector::parse("a[href]").unwrap();
     let mut return_sites : HashSet<String> = HashSet::new();
-    let base = Url::parse(&site_zero)?;
+    let mut base = Url::parse(&site_zero)?;
+    base.set_fragment(None);
     for element in document.select(&selector) {
         if let Some(link) = element.value().attr("href") {
             let owned_link = base.join(&link.to_string())?;
