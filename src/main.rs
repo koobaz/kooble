@@ -1,14 +1,15 @@
+#[path = "parser/parser.rs"]
+mod formatter;
 #[path = "crawler/spider.rs"]
 mod spider;
-#[path = "indexer/formatter.rs"]
-mod formatter;
 use rusqlite::ffi::Error;
 use tokio;
 
 #[tokio::main]
 
-async fn main() ->  Result<(), Box<dyn std::error::Error>> {
-    let string = String::from(r#"
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let string = String::from(
+        r#"
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -84,7 +85,11 @@ async fn main() ->  Result<(), Box<dyn std::error::Error>> {
 
 </body>
 </html>
-"#);
-    formatter::get_text(string);
+"#,
+    );
+    let vec_of_text = formatter::get_text(string)?;
+    for text in vec_of_text {
+        println!("{}", text);
+    }
     Ok(())
 }
