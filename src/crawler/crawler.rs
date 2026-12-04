@@ -19,7 +19,7 @@ impl Site {
     }
 }
 
-pub async fn spider(site_zero: String) -> Result<Site, Box<dyn std::error::Error>> {
+pub async fn spider(site_zero: &String) -> Result<Site, Box<dyn std::error::Error>> {
     let body= ureq::get(site_zero.clone())
         .header("Example-Header", "header value")
         .header("User-Agent", "KoobleBot/0.1")
